@@ -3,39 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Échecs contre Domino</title>
+<title>Jouer avec Domino</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #2b2633; color: #f4efe6;
     font: 600 15px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    padding: 10px; user-select: none; -webkit-user-select: none; }
+  body { user-select: none; -webkit-user-select: none; }
+  section { display: none; min-height: 100%; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 10px; }
+  section.on { display: flex; }
   header { display: flex; align-items: center; gap: 12px; min-height: 64px; }
-  #face { width: 80px; height: 80px; image-rendering: pixelated; }
-  #status { font-size: 18px; max-width: 420px; }
-  #sub { font-size: 13px; color: #c9bfd8; font-weight: 500; }
-  #board { image-rendering: pixelated; cursor: pointer; border-radius: 6px; touch-action: none;
-    box-shadow: 0 6px 24px rgba(0,0,0,.45); }
-  footer { display: flex; gap: 10px; }
+  .face { width: 80px; height: 80px; image-rendering: pixelated; }
+  .status { font-size: 18px; max-width: 520px; }
+  .sub { font-size: 13px; color: #c9bfd8; font-weight: 500; }
   button { font: inherit; color: #2b2633; background: #f4efe6; border: 0; border-radius: 6px;
     padding: 8px 14px; cursor: pointer; box-shadow: 0 3px 0 #a99ebb; }
   button:active { transform: translateY(2px); box-shadow: 0 1px 0 #a99ebb; }
+  button:disabled { opacity: .45; cursor: default; }
   button.secondary { background: #4a4257; color: #f4efe6; box-shadow: 0 3px 0 #2a2433; }
+  .back { position: fixed; top: 8px; left: 8px; padding: 5px 10px; font-size: 13px; z-index: 2; }
+  footer { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+  /* accueil */
+  #home h1 { margin: 0; font-size: 22px; }
+  .games { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .game { width: 220px; padding: 16px; display: flex; flex-direction: column; gap: 8px; align-items: center;
+    background: #3a3346; color: #f4efe6; box-shadow: 0 4px 0 #221d2a; }
+  .game span { font-size: 40px; }
+  .game small { color: #c9bfd8; font-weight: 500; }
+
+  /* échecs */
+  #board { image-rendering: pixelated; cursor: pointer; border-radius: 6px; touch-action: none;
+    box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+
+  /* forêt */
+  #forest { background: #23362a; justify-content: flex-start; padding-top: 44px; }
+  .rules { max-width: 760px; background: #2f4636; border-radius: 8px; padding: 8px 14px; font-size: 13px;
+    font-weight: 500; color: #e3efe2; }
+  .rules b { color: #fff; }
+  .rules ol { margin: 4px 0 0; padding-left: 20px; }
+  .scorebar { display: flex; gap: 18px; font-size: 16px; }
+  #f-clearings { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .clearing { width: 230px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: #2f4636; color: #f4efe6; box-shadow: 0 4px 0 #1a2a1f; border: 3px solid transparent; }
+  .clearing:hover:not(:disabled) { border-color: #9fd18f; }
+  .clearing:disabled { opacity: 1; cursor: default; }
+  .clearing.full { border-color: #55705a; }
+  .clearing.win-p { border-color: #f0be5a; }
+  .clearing.win-d { border-color: #ffffff; }
+  .clearing canvas { width: 144px; height: 184px; image-rendering: pixelated; }
+  .info { text-align: center; }
+  .name { font-size: 15px; }
+  .rule { font-size: 12px; color: #cfe2cc; font-weight: 500; min-height: 30px; }
+  .count { font-size: 15px; margin-top: 4px; }
+  .hint, .who { font-size: 12px; color: #b6cdb2; font-weight: 500; }
+  .who { color: #fff; }
 </style>
 </head>
 <body>
-  <header>
-    <img id="face" src="./domino.png" alt="Domino">
-    <div>
-      <div id="status">Chargement…</div>
-      <div id="sub">Tu joues les blancs. Clique une pièce, puis sa case.</div>
+  <!-- accueil : choix du jeu -->
+  <section id="home" class="on">
+    <img class="face" src="./domino.png" alt="Domino">
+    <h1>À quoi on joue avec Domino ?</h1>
+    <div class="games">
+      <button class="game" data-go="chess"><span>♟️</span>Échecs<small>Toi contre Domino et sa patte</small></button>
+      <button class="game" data-go="forest"><span>🌲</span>Les Clairières<small>Jeu de stratégie dans la forêt</small></button>
     </div>
-  </header>
-  <canvas id="board"></canvas>
-  <footer>
-    <button id="undo" class="secondary">↩ Annuler mon coup</button>
-    <button id="new">♟ Nouvelle partie</button>
-  </footer>
+  </section>
+
+  <!-- échecs -->
+  <section id="chess">
+    <button class="back secondary" data-go="home">← Jeux</button>
+    <header>
+      <img id="face" class="face" src="./domino.png" alt="Domino">
+      <div>
+        <div id="status" class="status">Chargement…</div>
+        <div id="sub" class="sub">Tu joues les blancs. Clique une pièce, puis sa case.</div>
+      </div>
+    </header>
+    <canvas id="board"></canvas>
+    <footer>
+      <button id="undo" class="secondary">↩ Annuler mon coup</button>
+      <button id="new">♟ Nouvelle partie</button>
+    </footer>
+  </section>
+
+  <!-- forêt -->
+  <section id="forest">
+    <button class="back secondary" data-go="home">← Jeux</button>
+    <div class="rules">
+      <b>📜 Comment jouer</b> : tu mènes les 🦔 Hérissons, Domino mène les 🐈 Chats.
+      <ol>
+        <li>À chaque manche, 3 clairières sont en jeu. Tu as 6 éclaireurs (plus les bonus).</li>
+        <li><b>Clique sur une clairière</b> pour y envoyer un éclaireur, <b>clic droit</b> pour en retirer un.</li>
+        <li>Quand tout est placé, clique sur <b>Envoyer</b> : Domino place les siens en secret, puis on révèle.</li>
+        <li>Dans chaque clairière, le camp qui a <b>le plus d'éclaireurs</b> gagne ses points (égalité : personne). Lis l'effet de chaque clairière !</li>
+        <li>Après 4 manches, le camp qui a le plus de points gagne la forêt.</li>
+      </ol>
+    </div>
+    <header>
+      <img id="f-face" class="face" src="./domino.png" alt="Domino">
+      <div>
+        <div class="scorebar"><span id="f-round"></span><span id="f-score"></span></div>
+        <div id="f-status" class="status"></div>
+      </div>
+    </header>
+    <div id="f-clearings"></div>
+    <footer>
+      <button id="f-reset" class="secondary">↺ Recommencer le placement</button>
+      <button id="f-send">🌲 Envoyer</button>
+      <button id="f-next" hidden>➡ Manche suivante</button>
+    </footer>
+  </section>
   <script type="module" src="./main.js"></script>
 </body>
 </html>
